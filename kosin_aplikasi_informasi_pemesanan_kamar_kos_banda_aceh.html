@@ -1,0 +1,1813 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KOSIN — Cari Kos Nyaman, Tanpa Ribet.</title>
+  <!-- Font Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            matcha: {
+              DEFAULT: '#6B8E6E',
+              dark: '#5A7D5E',
+              light: '#EBF2EC',
+              soft: '#86A889'
+            },
+            softpink: {
+              DEFAULT: '#F2D0D5',
+              dark: '#E8B4BC',
+              light: '#FCF2F3'
+            },
+            cream: {
+              DEFAULT: '#FBF7F0',
+              dark: '#F5EFE6'
+            },
+            pine: '#2D3E2E'
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif']
+          },
+          boxShadow: {
+            soft: '0 8px 30px rgba(45, 62, 46, 0.06)',
+            card: '0 4px 20px rgba(45, 62, 46, 0.05)'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html {
+      scroll-behavior: smooth;
+    }
+    body {
+      background-color: #FBF7F0;
+      color: #2D3E2E;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    /* Animasi halus untuk toast */
+    @keyframes slideInRight {
+      from { transform: translateX(120%); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+    .toast-enter {
+      animation: slideInRight 0.3s ease-out forwards;
+    }
+    /* Scrollbar halus */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F5EFE6;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #B9CBB9;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #6B8E6E;
+    }
+    /* Transisi kartu */
+    .kos-card {
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
+    }
+    .kos-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 32px rgba(45, 62, 46, 0.09);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ===================== NAVIGASI UTAMA ===================== -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-cream-dark shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 md:h-20">
+        <!-- Logo KOSIN -->
+        <button onclick="navigate('beranda')" class="flex items-center gap-2.5 group focus:outline-none">
+          <div class="w-10 h-10 rounded-xl bg-matcha text-white flex items-center justify-center shadow-sm group-hover:bg-matcha-dark transition">
+            <!-- Ikon Rumah Sederhana -->
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 10.5L12 3l9 7.5"></path>
+              <path d="M5 9.5V20a1 1 0 001 1h12a1 1 0 001-1V9.5"></path>
+              <path d="M9.5 21v-6a1 1 0 011-1h3a1 1 0 011 1v6"></path>
+            </svg>
+          </div>
+          <div class="text-left">
+            <span class="block text-xl font-extrabold tracking-tight text-pine leading-none">KOSIN</span>
+            <span class="hidden sm:block text-[11px] font-medium text-matcha-dark">Banda Aceh</span>
+          </div>
+        </button>
+
+        <!-- Menu Desktop -->
+        <nav class="hidden md:flex items-center gap-1 lg:gap-2">
+          <button onclick="navigate('beranda')" data-nav="beranda" class="nav-link px-3.5 py-2 rounded-xl text-sm font-semibold text-pine hover:bg-matcha-light hover:text-matcha-dark transition">
+            Beranda
+          </button>
+          <button onclick="navigate('daftar')" data-nav="daftar" class="nav-link px-3.5 py-2 rounded-xl text-sm font-semibold text-pine hover:bg-matcha-light hover:text-matcha-dark transition">
+            Cari Kos
+          </button>
+          <button onclick="navigate('favorit')" data-nav="favorit" class="nav-link px-3.5 py-2 rounded-xl text-sm font-semibold text-pine hover:bg-matcha-light hover:text-matcha-dark transition flex items-center gap-1.5">
+            Favorit
+            <span id="nav-fav-badge" class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 text-[11px] font-bold rounded-full bg-softpink text-pine">0</span>
+          </button>
+          <button onclick="navigate('riwayat')" data-nav="riwayat" class="nav-link px-3.5 py-2 rounded-xl text-sm font-semibold text-pine hover:bg-matcha-light hover:text-matcha-dark transition">
+            Riwayat Pemesanan
+          </button>
+          <button id="nav-dashboard-btn" onclick="navigate('dashboard')" data-nav="dashboard" class="hidden nav-link px-3.5 py-2 rounded-xl text-sm font-semibold text-pine hover:bg-matcha-light hover:text-matcha-dark transition">
+            Dashboard Pemilik
+          </button>
+        </nav>
+
+        <!-- Tombol Masuk / Profil Pengguna -->
+        <div class="hidden md:flex items-center gap-2">
+          <div id="nav-auth-container">
+            <button onclick="openLoginModal()" class="px-5 py-2.5 rounded-xl bg-matcha hover:bg-matcha-dark text-white text-sm font-semibold shadow-sm transition flex items-center gap-2">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"/></svg>
+              Masuk
+            </button>
+          </div>
+        </div>
+
+        <!-- Tombol Menu Mobile -->
+        <button onclick="toggleMobileMenu()" class="md:hidden p-2 rounded-xl text-pine hover:bg-cream-dark transition" aria-label="Buka Menu">
+          <svg id="mobile-menu-icon" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Menu Dropdown Mobile -->
+    <div id="mobile-menu" class="hidden md:hidden bg-white border-t border-cream-dark px-4 pt-3 pb-5 space-y-1.5 shadow-lg">
+      <button onclick="navigate('beranda'); toggleMobileMenu()" class="w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold text-pine hover:bg-matcha-light">Beranda</button>
+      <button onclick="navigate('daftar'); toggleMobileMenu()" class="w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold text-pine hover:bg-matcha-light">Cari Kos</button>
+      <button onclick="navigate('favorit'); toggleMobileMenu()" class="w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold text-pine hover:bg-matcha-light flex items-center justify-between">
+        <span>Favorit</span>
+        <span id="mobile-fav-badge" class="px-2 py-0.5 text-xs font-bold rounded-full bg-softpink text-pine">0</span>
+      </button>
+      <button onclick="navigate('riwayat'); toggleMobileMenu()" class="w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold text-pine hover:bg-matcha-light">Riwayat Pemesanan</button>
+      <button id="mobile-dashboard-btn" onclick="navigate('dashboard'); toggleMobileMenu()" class="hidden w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold text-matcha-dark bg-matcha-light">Dashboard Pemilik</button>
+      <div id="mobile-auth-container" class="pt-2 border-t border-cream-dark">
+        <button onclick="openLoginModal(); toggleMobileMenu()" class="w-full px-4 py-2.5 rounded-xl bg-matcha text-white text-sm font-semibold">Masuk</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================== KONTEN UTAMA (SPA) ===================== -->
+  <main id="app-content" class="flex-1"></main>
+
+  <!-- ===================== FOOTER ===================== -->
+  <footer class="bg-pine text-cream mt-16 border-t-4 border-matcha">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div>
+          <div class="flex items-center gap-2.5 mb-3">
+            <div class="w-9 h-9 rounded-xl bg-matcha text-white flex items-center justify-center">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 10.5L12 3l9 7.5"></path>
+                <path d="M5 9.5V20a1 1 0 001 1h12a1 1 0 001-1V9.5"></path>
+              </svg>
+            </div>
+            <span class="text-xl font-extrabold text-white">KOSIN</span>
+          </div>
+          <p class="text-sm text-cream/80 leading-relaxed">
+            "Cari Kos Nyaman, Tanpa Ribet." Platform informasi ketersediaan dan pemesanan kamar kos terpercaya di wilayah Banda Aceh, khususnya sekitar Darussalam, Kopelma, Lamnyong, Syiah Kuala, dan Rukoh.
+          </p>
+        </div>
+        <div>
+          <h4 class="text-sm font-bold text-softpink uppercase tracking-wider mb-3">Navigasi Cepat</h4>
+          <ul class="space-y-2 text-sm text-cream/80">
+            <li><button onclick="navigate('beranda')" class="hover:text-white transition">Beranda</button></li>
+            <li><button onclick="navigate('daftar')" class="hover:text-white transition">Daftar Kos Banda Aceh</button></li>
+            <li><button onclick="navigate('favorit')" class="hover:text-white transition">Kos Favorit Saya</button></li>
+            <li><button onclick="navigate('riwayat')" class="hover:text-white transition">Riwayat Pemesanan</button></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="text-sm font-bold text-softpink uppercase tracking-wider mb-3">Kontak & Informasi</h4>
+          <ul class="space-y-2 text-sm text-cream/80">
+            <li>Alamat: Jl. T. Nyak Arief, Darussalam, Banda Aceh</li>
+            <li>WhatsApp Layanan: +62 812-3456-7890</li>
+            <li>Surel: halo@kosin-aceh.id</li>
+          </ul>
+        </div>
+      </div>
+      <div class="mt-10 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-cream/70">
+        <span>&copy; 2026 KOSIN Banda Aceh. Hak Cipta Dilindungi.</span>
+        <span>Proyek Demonstrasi UAS Manajemen Proyek Teknologi Informasi</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================== MODAL MASUK (LOGIN MULTI-PERAN) ===================== -->
+  <div id="login-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-pine/50 backdrop-blur-sm">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full p-6 sm:p-8 relative">
+      <button onclick="closeLoginModal()" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-cream hover:bg-softpink/60 flex items-center justify-center text-pine transition" aria-label="Tutup">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+
+      <div class="text-center mb-6">
+        <div class="w-12 h-12 rounded-2xl bg-matcha-light text-matcha-dark flex items-center justify-center mx-auto mb-3">
+          <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 10.5L12 3l9 7.5"></path>
+            <path d="M5 9.5V20a1 1 0 001 1h12a1 1 0 001-1V9.5"></path>
+          </svg>
+        </div>
+        <h3 class="text-2xl font-extrabold text-pine">Masuk ke KOSIN</h3>
+        <p class="text-sm text-pine/70 mt-1">Pilih peran masuk untuk mencoba seluruh fitur aplikasi</p>
+      </div>
+
+      <div class="space-y-3 mb-6">
+        <!-- Pilihan 1: Pencari Kos -->
+        <button onclick="loginAs('pencari')" class="w-full p-4 rounded-2xl border-2 border-cream-dark hover:border-matcha bg-cream/40 hover:bg-matcha-light/60 transition flex items-center gap-4 text-left group">
+          <div class="w-12 h-12 rounded-xl bg-softpink flex items-center justify-center text-pine shrink-0">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"/></svg>
+          </div>
+          <div class="flex-1">
+            <div class="font-bold text-pine group-hover:text-matcha-dark">Masuk sebagai Pencari Kos</div>
+            <div class="text-xs text-pine/70">Nadia Aulia • mahasiswa@usk.ac.id</div>
+          </div>
+          <svg class="w-5 h-5 text-matcha" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/></svg>
+        </button>
+
+        <!-- Pilihan 2: Pemilik Kos -->
+        <button onclick="loginAs('pemilik')" class="w-full p-4 rounded-2xl border-2 border-cream-dark hover:border-matcha bg-cream/40 hover:bg-matcha-light/60 transition flex items-center gap-4 text-left group">
+          <div class="w-12 h-12 rounded-xl bg-matcha text-white flex items-center justify-center shrink-0">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25"/></svg>
+          </div>
+          <div class="flex-1">
+            <div class="font-bold text-pine group-hover:text-matcha-dark">Masuk sebagai Pemilik Kos</div>
+            <div class="text-xs text-pine/70">Ibu Hj. Cut Rahmah • Kelola Data Kos</div>
+          </div>
+          <svg class="w-5 h-5 text-matcha" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/></svg>
+        </button>
+      </div>
+
+      <p class="text-[11px] text-center text-pine/60">
+        Akun demo otomatis aktif agar Anda dapat langsung menguji pemesanan kamar dan pengelolaan kos.
+      </p>
+    </div>
+  </div>
+
+  <!-- ===================== MODAL KONFIRMASI HAPUS (NON-ALERT) ===================== -->
+  <div id="confirm-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-pine/50 backdrop-blur-sm">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-sm w-full p-6 text-center">
+      <div class="w-12 h-12 rounded-full bg-softpink-light text-red-600 flex items-center justify-center mx-auto mb-3">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/></svg>
+      </div>
+      <h4 id="confirm-title" class="text-lg font-bold text-pine mb-1">Konfirmasi Hapus</h4>
+      <p id="confirm-desc" class="text-sm text-pine/70 mb-5">Apakah Anda yakin ingin menghapus data kos ini?</p>
+      <div class="flex gap-3">
+        <button onclick="closeConfirmModal()" class="flex-1 py-2.5 rounded-xl bg-cream hover:bg-cream-dark text-pine font-semibold text-sm transition">Batal</button>
+        <button id="confirm-action-btn" class="flex-1 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-semibold text-sm transition">Ya, Hapus</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== WADAH NOTIFIKASI TOAST ===================== -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2.5 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- ===================== LOGIKA APLIKASI JAVASCRIPT ===================== -->
+  <script>
+    // =========================================================================
+    // 1. DATA AWAL REALISTIS (SEKITAR BANDA ACEH)
+    // =========================================================================
+    const DEFAULT_KOS_LIST = [
+      {
+        id: 'kos-1',
+        nama: 'Kos Putri Melati',
+        lokasi: 'Darussalam',
+        alamat: 'Jl. Tgk. Chik Pante Kulu No. 14, Darussalam, Banda Aceh',
+        harga: 650000,
+        jenis: 'Putri',
+        totalKamar: 12,
+        kamarTersedia: 4,
+        status: 'Tersedia',
+        fasilitas: ['Wi-Fi', 'Kipas Angin', 'Kamar Mandi Dalam', 'Parkir Motor', 'Dapur Bersama'],
+        peraturan: [
+          'Khusus mahasiswi dan karyawati Muslimah.',
+          'Jam malam gerbang ditutup pukul 22.30 WIB.',
+          'Dilarang membawa tamu lawan jenis ke dalam kamar.',
+          'Wajib menjaga kebersihan dapur dan area bersama.'
+        ],
+        pemilik: {
+          nama: 'Ibu Hj. Cut Rahmah',
+          telepon: '6281269001122',
+          tampilTelepon: '0812-6900-1122'
+        },
+        foto: [
+          'https://images.unsplash.com/photo-1595526114035-0d45ed16cfbf?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&w=900&q=80'
+        ],
+        deskripsi: 'Kos putri bersih dan tenang hanya 5 menit berjalan kaki dari Kampus Universitas Syiah Kuala (USK). Lingkungan aman, berpagar, dan dikelilingi warung makan terjangkau.'
+      },
+      {
+        id: 'kos-2',
+        nama: 'Kos Green House',
+        lokasi: 'Kopelma Darussalam',
+        alamat: 'Jl. Inong Balee No. 8, Kopelma Darussalam, Banda Aceh',
+        harga: 750000,
+        jenis: 'Putra',
+        totalKamar: 10,
+        kamarTersedia: 3,
+        status: 'Tersedia',
+        fasilitas: ['Wi-Fi', 'AC', 'Kamar Mandi Dalam', 'Parkir Motor'],
+        peraturan: [
+          'Khusus mahasiswa atau pekerja laki-laki.',
+          'Menjaga ketenangan terutama pada jam istirahat malam.',
+          'Listrik kamar menggunakan token pribadi masing-masing.',
+          'Dilarang merokok di dalam ruangan ber-AC.'
+        ],
+        pemilik: {
+          nama: 'Bapak Teuku Iskandar',
+          telepon: '6285260112233',
+          tampilTelepon: '0852-6011-2233'
+        },
+        foto: [
+          'https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1540518614846-7eded433c457?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1584622781564-1d987f7333c1?auto=format&fit=crop&w=900&q=80'
+        ],
+        deskripsi: 'Bangunan dua lantai yang asri dengan halaman parkir motor luas. Sangat cocok bagi mahasiswa USK dan UIN Ar-Raniry yang mencari kamar nyaman dan sejuk.'
+      },
+      {
+        id: 'kos-3',
+        nama: 'Kos Pink Residence',
+        lokasi: 'Lamnyong',
+        alamat: 'Jl. T. Nyak Arief Lr. Seulanga No. 5, Lamnyong, Banda Aceh',
+        harga: 850000,
+        jenis: 'Putri',
+        totalKamar: 14,
+        kamarTersedia: 1,
+        status: 'Hampir Penuh',
+        fasilitas: ['Wi-Fi', 'AC', 'Kamar Mandi Dalam', 'Parkir Motor', 'Dapur Bersama'],
+        peraturan: [
+          'Khusus putri, wajib menyerahkan fotokopi KTP/KTM.',
+          'Tamu wajib melapor kepada penjaga kos.',
+          'Dapur bersama dilengkapi kompor dan kulkas umum.',
+          'Tersedia tempat jemuran tertutup di lantai atas.'
+        ],
+        pemilik: {
+          nama: 'Ibu Hj. Cut Rahmah',
+          telepon: '6281269001122',
+          tampilTelepon: '0812-6900-1122'
+        },
+        foto: [
+          'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1560448204-603b3fc33ddc?auto=format&fit=crop&w=900&q=80'
+        ],
+        deskripsi: 'Kos putri modern dengan nuansa hangat dan rapi di pusat kawasan Lamnyong. Dekat dengan minimarket, fotokopi, kafe belajar, dan jalur angkutan umum.'
+      },
+      {
+        id: 'kos-4',
+        nama: 'Kos Seulanga',
+        lokasi: 'Syiah Kuala',
+        alamat: 'Jl. Pocut Baren No. 22, Syiah Kuala, Banda Aceh',
+        harga: 700000,
+        jenis: 'Campur',
+        totalKamar: 8,
+        kamarTersedia: 3,
+        status: 'Tersedia',
+        fasilitas: ['Wi-Fi', 'Kipas Angin', 'Parkir Motor', 'Dapur Bersama'],
+        peraturan: [
+          'Area kamar lantai 1 putra dan lantai 2 putri (terpisah).',
+          'Wajib menjaga sopan santun dan norma di lingkungan Banda Aceh.',
+          'Bayar sewa paling lambat tanggal 5 setiap bulan.'
+        ],
+        pemilik: {
+          nama: 'Bapak Muhammad Nasir',
+          telepon: '6281377889900',
+          tampilTelepon: '0813-7788-9900'
+        },
+        foto: [
+          'https://images.unsplash.com/photo-1560185127-6ed189bf02f4?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1554995207-c18c203602cb?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&w=900&q=80'
+        ],
+        deskripsi: 'Hunian sederhana dan hemat dengan akses mudah ke pusat kota dan kawasan kampus Syiah Kuala. Sirkulasi udara baik dan lingkungan penduduk ramah.'
+      },
+      {
+        id: 'kos-5',
+        nama: 'Kos Nyaman Mandiri',
+        lokasi: 'Rukoh',
+        alamat: 'Jl. Utama Rukoh Lr. Masjid No. 3, Rukoh, Banda Aceh',
+        harga: 600000,
+        jenis: 'Putra',
+        totalKamar: 10,
+        kamarTersedia: 0,
+        status: 'Sudah Terisi',
+        fasilitas: ['Wi-Fi', 'Kipas Angin', 'Parkir Motor', 'Dapur Bersama'],
+        peraturan: [
+          'Khusus mahasiswa putra yang aktif kuliah.',
+          'Jaga kebersihan kamar mandi bersama dan parkir.',
+          'Dilarang memelihara hewan di dalam kamar.'
+        ],
+        pemilik: {
+          nama: 'Bapak Sulaiman Daud',
+          telepon: '6282165432100',
+          tampilTelepon: '0821-6543-2100'
+        },
+        foto: [
+          'https://images.unsplash.com/photo-1555854877-bab0e564b8d5?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1598928506311-c55ded91a20c?auto=format&fit=crop&w=900&q=80'
+        ],
+        deskripsi: 'Kos ekonomis dekat masjid dan kawasan Rukoh yang tenang untuk belajar. Harga sudah termasuk air bersih dan Wi-Fi bersama.'
+      }
+    ];
+
+    const DEFAULT_BOOKINGS = [
+      {
+        id: 'psn-1001',
+        kosId: 'kos-1',
+        kosNama: 'Kos Putri Melati',
+        namaPemesan: 'Nadia Aulia',
+        noWa: '081260001234',
+        email: 'mahasiswa@usk.ac.id',
+        tanggalPesan: '15 Des 2026',
+        tanggalMasuk: '2027-01-05',
+        lamaSewa: 3,
+        totalHarga: 1950000,
+        catatan: 'Minta kamar lantai atas kalau masih tersedia.',
+        status: 'Diterima'
+      }
+    ];
+
+    const LOKASI_LIST = ['Darussalam', 'Kopelma Darussalam', 'Lamnyong', 'Syiah Kuala', 'Rukoh'];
+    const FASILITAS_LIST = ['Wi-Fi', 'AC', 'Kipas Angin', 'Kamar Mandi Dalam', 'Parkir Motor', 'Dapur Bersama'];
+
+    // =========================================================================
+    // 2. MANAJEMEN STATE & LOCALSTORAGE
+    // =========================================================================
+    const STORAGE_KEYS = {
+      KOS: 'kosin_data_kos_v1',
+      FAV: 'kosin_favorit_v1',
+      BOOKINGS: 'kosin_pemesanan_v1',
+      USER: 'kosin_pengguna_v1'
+    };
+
+    let state = {
+      page: 'beranda',
+      selectedKosId: 'kos-1',
+      activeGalleryIdx: 0,
+      dashboardTab: 'ringkasan',
+      editingKosId: null,
+      kosList: loadData(STORAGE_KEYS.KOS, DEFAULT_KOS_LIST),
+      favorites: loadData(STORAGE_KEYS.FAV, ['kos-1']),
+      bookings: loadData(STORAGE_KEYS.BOOKINGS, DEFAULT_BOOKINGS),
+      user: loadData(STORAGE_KEYS.USER, null),
+      filters: {
+        q: '',
+        lokasi: 'Semua',
+        jenis: 'Semua',
+        status: 'Semua',
+        hargaMin: '',
+        hargaMax: '',
+        fasilitas: []
+      }
+    };
+
+    function loadData(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    function saveData() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.KOS, JSON.stringify(state.kosList));
+        localStorage.setItem(STORAGE_KEYS.FAV, JSON.stringify(state.favorites));
+        localStorage.setItem(STORAGE_KEYS.BOOKINGS, JSON.stringify(state.bookings));
+        localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(state.user));
+      } catch (e) {
+        showToast('Gagal menyimpan perubahan ke penyimpanan lokal.', 'error');
+      }
+    }
+
+    // Format Rupiah
+    function formatRupiah(angka) {
+      return 'Rp' + Number(angka || 0).toLocaleString('id-ID');
+    }
+
+    // Lencana Status Warna
+    function getStatusBadge(status) {
+      if (status === 'Tersedia') {
+        return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Tersedia</span>`;
+      }
+      if (status === 'Hampir Penuh') {
+        return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-200"><span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>Hampir Penuh</span>`;
+      }
+      return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800 border border-rose-200"><span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>Sudah Terisi</span>`;
+    }
+
+    function getBookingBadge(status) {
+      if (status === 'Diterima') {
+        return `<span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">Diterima</span>`;
+      }
+      if (status === 'Ditolak') {
+        return `<span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800">Ditolak</span>`;
+      }
+      return `<span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800">Menunggu Konfirmasi</span>`;
+    }
+
+    // =========================================================================
+    // 3. SISTEM NOTIFIKASI (TOAST) & MODAL
+    // =========================================================================
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const isSuccess = type === 'success';
+      toast.className = `toast-enter pointer-events-auto flex items-center gap-3 px-4 py-3.5 rounded-2xl shadow-lg border text-sm font-semibold ${
+        isSuccess
+          ? 'bg-matcha text-white border-matcha-dark'
+          : 'bg-softpink-light text-pine border-softpink-dark'
+      }`;
+      toast.innerHTML = `
+        <span class="shrink-0">
+          ${isSuccess
+            ? '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>'
+            : '<svg class="w-5 h-5 text-rose-600" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"/></svg>'
+          }
+        </span>
+        <span class="flex-1 leading-snug">${message}</span>
+      `;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateX(120%)';
+        toast.style.transition = 'all 0.25s ease';
+        setTimeout(() => toast.remove(), 260);
+      }, 3200);
+    }
+
+    function openLoginModal() {
+      document.getElementById('login-modal').classList.remove('hidden');
+    }
+    function closeLoginModal() {
+      document.getElementById('login-modal').classList.add('hidden');
+    }
+
+    let pendingConfirmFn = null;
+    function openConfirmModal(title, desc, onConfirm) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-desc').textContent = desc;
+      pendingConfirmFn = onConfirm;
+      document.getElementById('confirm-action-btn').onclick = () => {
+        if (pendingConfirmFn) pendingConfirmFn();
+        closeConfirmModal();
+      };
+      document.getElementById('confirm-modal').classList.remove('hidden');
+    }
+    function closeConfirmModal() {
+      document.getElementById('confirm-modal').classList.add('hidden');
+      pendingConfirmFn = null;
+    }
+
+    function toggleMobileMenu() {
+      document.getElementById('mobile-menu').classList.toggle('hidden');
+    }
+
+    // =========================================================================
+    // 4. AUTENTIKASI MULTI-PERAN
+    // =========================================================================
+    function loginAs(role) {
+      if (role === 'pencari') {
+        state.user = {
+          role: 'pencari',
+          nama: 'Nadia Aulia',
+          email: 'mahasiswa@usk.ac.id',
+          telepon: '0812-6000-1234'
+        };
+        saveData();
+        closeLoginModal();
+        updateNavbar();
+        showToast('Berhasil masuk sebagai Pencari Kos (Nadia Aulia).');
+        render();
+      } else {
+        state.user = {
+          role: 'pemilik',
+          nama: 'Ibu Hj. Cut Rahmah',
+          email: 'pemilik@kosin-aceh.id',
+          telepon: '0812-6900-1122'
+        };
+        saveData();
+        closeLoginModal();
+        updateNavbar();
+        showToast('Berhasil masuk sebagai Pemilik Kos.');
+        navigate('dashboard');
+      }
+    }
+
+    function logout() {
+      state.user = null;
+      saveData();
+      updateNavbar();
+      showToast('Anda telah keluar dari akun.');
+      navigate('beranda');
+    }
+
+    // =========================================================================
+    // 5. NAVIGASI & PEMBARUAN NAVBAR
+    // =========================================================================
+    function navigate(page, kosId = null) {
+      if (page === 'dashboard' && (!state.user || state.user.role !== 'pemilik')) {
+        showToast('Silakan masuk sebagai Pemilik Kos untuk membuka dashboard.', 'error');
+        openLoginModal();
+        return;
+      }
+      state.page = page;
+      if (kosId) {
+        state.selectedKosId = kosId;
+        state.activeGalleryIdx = 0;
+      }
+      updateNavbar();
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateNavbar() {
+      const favCount = state.favorites.length;
+      const favBadge = document.getElementById('nav-fav-badge');
+      const mobileFavBadge = document.getElementById('mobile-fav-badge');
+      if (favBadge) favBadge.textContent = favCount;
+      if (mobileFavBadge) mobileFavBadge.textContent = favCount;
+
+      const dashBtn = document.getElementById('nav-dashboard-btn');
+      const mobileDashBtn = document.getElementById('mobile-dashboard-btn');
+      const isPemilik = state.user && state.user.role === 'pemilik';
+      if (dashBtn) dashBtn.classList.toggle('hidden', !isPemilik);
+      if (mobileDashBtn) mobileDashBtn.classList.toggle('hidden', !isPemilik);
+
+      // Highlight link aktif
+      document.querySelectorAll('.nav-link').forEach(btn => {
+        const isActive = btn.getAttribute('data-nav') === state.page;
+        btn.classList.toggle('bg-matcha-light', isActive);
+        btn.classList.toggle('text-matcha-dark', isActive);
+      });
+
+      const authBox = document.getElementById('nav-auth-container');
+      const mobileAuthBox = document.getElementById('mobile-auth-container');
+      if (state.user) {
+        const roleLabel = state.user.role === 'pemilik' ? 'Pemilik Kos' : 'Pencari Kos';
+        authBox.innerHTML = `
+          <div class="flex items-center gap-2.5 bg-cream px-3 py-1.5 rounded-2xl border border-cream-dark">
+            <div class="w-8 h-8 rounded-xl bg-softpink text-pine font-bold text-sm flex items-center justify-center">
+              ${state.user.nama.charAt(0)}
+            </div>
+            <div class="text-left leading-tight mr-1">
+              <div class="text-xs font-bold text-pine">${state.user.nama.split(' ')[0]}</div>
+              <div class="text-[10px] font-semibold text-matcha-dark">${roleLabel}</div>
+            </div>
+            <button onclick="logout()" class="px-2.5 py-1.5 rounded-xl bg-white hover:bg-softpink-light text-rose-700 text-xs font-bold border border-cream-dark transition">
+              Keluar
+            </button>
+          </div>
+        `;
+        mobileAuthBox.innerHTML = `
+          <div class="flex items-center justify-between px-2 py-2">
+            <div>
+              <div class="text-sm font-bold text-pine">${state.user.nama}</div>
+              <div class="text-xs text-matcha-dark font-semibold">${roleLabel}</div>
+            </div>
+            <button onclick="logout(); toggleMobileMenu()" class="px-3 py-1.5 rounded-xl bg-rose-100 text-rose-700 text-xs font-bold">Keluar</button>
+          </div>
+        `;
+      } else {
+        authBox.innerHTML = `
+          <button onclick="openLoginModal()" class="px-5 py-2.5 rounded-xl bg-matcha hover:bg-matcha-dark text-white text-sm font-semibold shadow-sm transition flex items-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"/></svg>
+            Masuk
+          </button>
+        `;
+        mobileAuthBox.innerHTML = `
+          <button onclick="openLoginModal(); toggleMobileMenu()" class="w-full px-4 py-2.5 rounded-xl bg-matcha text-white text-sm font-semibold">Masuk</button>
+        `;
+      }
+    }
+
+    // =========================================================================
+    // 6. AKSI FAVORIT
+    // =========================================================================
+    function toggleFavorite(kosId, event) {
+      if (event) event.stopPropagation();
+      const idx = state.favorites.indexOf(kosId);
+      if (idx > -1) {
+        state.favorites.splice(idx, 1);
+        showToast('Kos dihapus dari daftar favorit.');
+      } else {
+        state.favorites.push(kosId);
+        showToast('Kos berhasil disimpan ke favorit.');
+      }
+      saveData();
+      updateNavbar();
+      render();
+    }
+
+    // =========================================================================
+    // 7. KOMPONEN KARTU KOS
+    // =========================================================================
+    function renderKosCard(kos) {
+      const isFav = state.favorites.includes(kos.id);
+      const fotoUtama = kos.foto && kos.foto[0]
+        ? kos.foto[0]
+        : 'https://images.unsplash.com/photo-1595526114035-0d45ed16cfbf?auto=format&fit=crop&w=900&q=80';
+      return `
+        <article class="kos-card bg-white rounded-2xl overflow-hidden border border-cream-dark shadow-card flex flex-col">
+          <div class="relative h-52 bg-cream-dark overflow-hidden cursor-pointer" onclick="navigate('detail', '${kos.id}')">
+            <img src="${fotoUtama}" alt="${kos.nama}" class="w-full h-full object-cover hover:scale-105 transition duration-500"
+              onerror="this.src='https://placehold.co/600x400/EBF2EC/2D3E2E?text=Foto+Kamar+Kos'" />
+            <div class="absolute top-3 left-3 flex flex-wrap gap-1.5">
+              ${getStatusBadge(kos.status)}
+              <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-softpink text-pine shadow-sm">${kos.jenis}</span>
+            </div>
+            <button onclick="toggleFavorite('${kos.id}', event)" title="${isFav ? 'Hapus dari Favorit' : 'Simpan ke Favorit'}"
+              class="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/95 backdrop-blur-sm flex items-center justify-center shadow-sm hover:scale-110 transition">
+              <svg class="w-5 h-5 ${isFav ? 'text-rose-500 fill-rose-500' : 'text-pine/60'}" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z"/>
+              </svg>
+            </button>
+          </div>
+          <div class="p-5 flex-1 flex flex-col">
+            <div class="flex items-start justify-between gap-2 mb-1">
+              <h3 class="font-bold text-lg text-pine leading-snug cursor-pointer hover:text-matcha-dark transition" onclick="navigate('detail', '${kos.id}')">
+                ${kos.nama}
+              </h3>
+            </div>
+            <p class="text-xs font-medium text-pine/70 flex items-center gap-1 mb-3">
+              <svg class="w-3.5 h-3.5 text-matcha shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z"/></svg>
+              ${kos.lokasi}, Banda Aceh
+            </p>
+            <div class="flex flex-wrap gap-1.5 mb-4">
+              ${kos.fasilitas.slice(0, 3).map(f => `<span class="px-2.5 py-1 rounded-lg bg-cream text-[11px] font-semibold text-pine/80">${f}</span>`).join('')}
+              ${kos.fasilitas.length > 3 ? `<span class="px-2 py-1 rounded-lg bg-matcha-light text-[11px] font-semibold text-matcha-dark">+${kos.fasilitas.length - 3}</span>` : ''}
+            </div>
+            <div class="mt-auto pt-3 border-t border-cream-dark flex items-center justify-between gap-2">
+              <div>
+                <div class="text-lg font-extrabold text-matcha-dark leading-none">${formatRupiah(kos.harga)}</div>
+                <div class="text-[11px] text-pine/60 mt-0.5">per bulan</div>
+              </div>
+              <button onclick="navigate('detail', '${kos.id}')" class="px-4 py-2 rounded-xl bg-matcha hover:bg-matcha-dark text-white text-xs font-bold transition shadow-sm">
+                Lihat Detail
+              </button>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    // =========================================================================
+    // 8. RENDER HALAMAN: BERANDA
+    // =========================================================================
+    function renderBeranda() {
+      const rekomendasi = state.kosList.slice(0, 3);
+      return `
+        <!-- Bagian Utama (Hero) -->
+        <section class="relative overflow-hidden bg-gradient-to-br from-cream via-cream to-matcha-light/70 border-b border-cream-dark">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-20">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+              <div class="lg:col-span-6 space-y-6">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-softpink/70 text-pine text-xs font-bold">
+                  <span class="w-2 h-2 rounded-full bg-matcha"></span>
+                  Cari Kos Nyaman, Tanpa Ribet.
+                </div>
+                <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-pine leading-tight tracking-tight">
+                  Temukan Kos Impianmu di <span class="text-matcha-dark">Banda Aceh</span>
+                </h1>
+                <p class="text-base text-pine/75 leading-relaxed max-w-xl">
+                  Cari informasi ketersediaan kamar kos yang akurat dekat kampus USK, UIN Ar-Raniry, Lamnyong, hingga Rukoh. Bandingkan harga, cek fasilitas asli, dan pesan kamar langsung secara daring.
+                </p>
+
+                <!-- Kolom Pencarian Cepat -->
+                <form onsubmit="handleHeroSearch(event)" class="bg-white p-2.5 rounded-2xl shadow-soft border border-cream-dark flex flex-col sm:flex-row gap-2">
+                  <div class="flex-1 flex items-center gap-2.5 px-3">
+                    <svg class="w-5 h-5 text-matcha shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/></svg>
+                    <input id="hero-search-input" type="text" placeholder="Ketik nama kos atau lokasi (contoh: Darussalam)..."
+                      class="w-full py-2 text-sm text-pine placeholder-pine/45 focus:outline-none bg-transparent" />
+                  </div>
+                  <button type="submit" class="px-6 py-3 rounded-xl bg-matcha hover:bg-matcha-dark text-white text-sm font-bold shadow-sm transition shrink-0">
+                    Cari Sekarang
+                  </button>
+                </form>
+
+                <div class="flex flex-wrap items-center gap-6 pt-2 text-sm">
+                  <div>
+                    <div class="text-2xl font-extrabold text-pine">${state.kosList.length}+</div>
+                    <div class="text-xs text-pine/65">Pilihan Kos Terverifikasi</div>
+                  </div>
+                  <div class="w-px h-8 bg-cream-dark"></div>
+                  <div>
+                    <div class="text-2xl font-extrabold text-matcha-dark">
+                      ${state.kosList.reduce((acc, k) => acc + Number(k.kamarTersedia || 0), 0)}
+                    </div>
+                    <div class="text-xs text-pine/65">Kamar Siap Huni</div>
+                  </div>
+                  <div class="w-px h-8 bg-cream-dark"></div>
+                  <div>
+                    <div class="text-2xl font-extrabold text-pine">100%</div>
+                    <div class="text-xs text-pine/65">Terhubung Pemilik</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Gambar Utama Realistis -->
+              <div class="lg:col-span-6 relative">
+                <div class="rounded-3xl overflow-hidden shadow-2xl border-4 border-white bg-white">
+                  <img src="https://images.unsplash.com/photo-1595526114035-0d45ed16cfbf?auto=format&fit=crop&w=1000&q=80"
+                    alt="Kamar kos bersih dan nyaman di Banda Aceh"
+                    class="w-full h-[320px] sm:h-[410px] object-cover"
+                    onerror="this.src='https://placehold.co/800x500/EBF2EC/2D3E2E?text=Kamar+Kos+Nyaman'" />
+                </div>
+                <!-- Kartu Mengambang -->
+                <div class="hidden sm:flex items-center gap-3 bg-white p-3.5 rounded-2xl shadow-xl border border-cream-dark absolute -bottom-5 -left-5">
+                  <div class="w-11 h-11 rounded-xl bg-softpink flex items-center justify-center text-pine">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                  </div>
+                  <div>
+                    <div class="text-xs font-extrabold text-pine">Status Kamar Akurat</div>
+                    <div class="text-[11px] text-pine/65">Diperbarui langsung pemilik kos</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Bagian Kategori Kos -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-7">
+            <div>
+              <h2 class="text-2xl font-extrabold text-pine">Kategori Pilihan</h2>
+              <p class="text-sm text-pine/70 mt-1">Pilih jenis kos sesuai kebutuhan Anda di Banda Aceh</p>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            ${[
+              { label: 'Kos Putra', desc: 'Aman & dekat kampus', jenis: 'Putra', lokasi: 'Semua', bg: 'bg-matcha-light', icon: 'M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0' },
+              { label: 'Kos Putri', desc: 'Nyaman & berpagar', jenis: 'Putri', lokasi: 'Semua', bg: 'bg-softpink-light', icon: 'M12 21a9.004 9.004 0 008.716-6.747M12 21a9.004 9.004 0 01-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3' },
+              { label: 'Kos Campur', desc: 'Area terpisah & rapi', jenis: 'Campur', lokasi: 'Semua', bg: 'bg-cream-dark', icon: 'M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125' },
+              { label: 'Dekat USK / Darussalam', desc: 'Cukup jalan kaki', jenis: 'Semua', lokasi: 'Darussalam', bg: 'bg-white', icon: 'M15 10.5a3 3 0 11-6 0 3 3 0 016 0zM19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z' }
+            ].map(cat => `
+              <button onclick="applyCategory('${cat.jenis}', '${cat.lokasi}')" class="${cat.bg} p-5 rounded-2xl border border-cream-dark hover:border-matcha text-left transition shadow-sm group">
+                <div class="w-11 h-11 rounded-xl bg-white text-matcha-dark flex items-center justify-center shadow-sm mb-3 group-hover:bg-matcha group-hover:text-white transition">
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="${cat.icon}"/></svg>
+                </div>
+                <div class="font-bold text-pine">${cat.label}</div>
+                <div class="text-xs text-pine/65 mt-0.5">${cat.desc}</div>
+              </button>
+            `).join('')}
+          </div>
+        </section>
+
+        <!-- Bagian Rekomendasi Kos -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-14">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-7">
+            <div>
+              <h2 class="text-2xl font-extrabold text-pine">Rekomendasi Kos Pilihan</h2>
+              <p class="text-sm text-pine/70 mt-1">Hunian paling diminati mahasiswa di sekitar Banda Aceh</p>
+            </div>
+            <button onclick="navigate('daftar')" class="inline-flex items-center gap-1.5 text-sm font-bold text-matcha-dark hover:underline">
+              Lihat Semua Kos
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/></svg>
+            </button>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            ${rekomendasi.map(renderKosCard).join('')}
+          </div>
+        </section>
+
+        <!-- Bagian Keunggulan KOSIN -->
+        <section class="bg-white border-y border-cream-dark py-14">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-2xl mx-auto mb-10">
+              <span class="px-3 py-1 rounded-full bg-softpink-light text-pine text-xs font-bold">Mengapa KOSIN?</span>
+              <h2 class="text-2xl sm:text-3xl font-extrabold text-pine mt-3">Keunggulan Menggunakan KOSIN</h2>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              ${[
+                { judul: 'Informasi Akurat', isi: 'Status ketersediaan kamar, harga per bulan, serta fasilitas diperbarui langsung dari pemilik.' },
+                { judul: 'Pesan Daring Mudah', isi: 'Ajukan pemesanan kamar kapan saja tanpa harus keliling panas-panasan mencari kos.' },
+                { judul: 'Terhubung Pemilik', isi: 'Tersedia tombol WhatsApp langsung dengan pesan otomatis untuk komunikasi lebih cepat.' },
+                { judul: 'Strategis Banda Aceh', isi: 'Pilihan kos terfokus di kawasan Darussalam, Kopelma, Lamnyong, Syiah Kuala, dan Rukoh.' }
+              ].map((item, idx) => `
+                <div class="p-6 rounded-2xl bg-cream/60 border border-cream-dark">
+                  <div class="w-10 h-10 rounded-xl bg-matcha text-white font-extrabold flex items-center justify-center mb-4">0${idx + 1}</div>
+                  <h3 class="font-bold text-pine mb-2">${item.judul}</h3>
+                  <p class="text-sm text-pine/70 leading-relaxed">${item.isi}</p>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function handleHeroSearch(e) {
+      e.preventDefault();
+      const val = document.getElementById('hero-search-input').value.trim();
+      state.filters.q = val;
+      navigate('daftar');
+    }
+
+    function applyCategory(jenis, lokasi) {
+      state.filters.jenis = jenis;
+      state.filters.lokasi = lokasi;
+      navigate('daftar');
+    }
+
+    // =========================================================================
+    // 9. RENDER HALAMAN: DAFTAR KOS & FILTER
+    // =========================================================================
+    function getFilteredKos() {
+      const f = state.filters;
+      return state.kosList.filter(k => {
+        const matchQ = !f.q ||
+          k.nama.toLowerCase().includes(f.q.toLowerCase()) ||
+          k.lokasi.toLowerCase().includes(f.q.toLowerCase()) ||
+          k.alamat.toLowerCase().includes(f.q.toLowerCase());
+        const matchLokasi = f.lokasi === 'Semua' || k.lokasi === f.lokasi;
+        const matchJenis = f.jenis === 'Semua' || k.jenis === f.jenis;
+        const matchStatus = f.status === 'Semua' || k.status === f.status;
+        const matchMin = !f.hargaMin || k.harga >= Number(f.hargaMin);
+        const matchMax = !f.hargaMax || k.harga <= Number(f.hargaMax);
+        const matchFas = f.fasilitas.length === 0 || f.fasilitas.every(req => k.fasilitas.includes(req));
+        return matchQ && matchLokasi && matchJenis && matchStatus && matchMin && matchMax && matchFas;
+      });
+    }
+
+    function renderDaftarKos() {
+      const hasil = getFilteredKos();
+      const f = state.filters;
+      return `
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+          <div class="mb-6">
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-pine">Cari Kos di Banda Aceh</h1>
+            <p class="text-sm text-pine/70 mt-1">Gunakan pencarian dan filter untuk menemukan kamar yang paling sesuai</p>
+          </div>
+
+          <!-- Bar Pencarian & Filter -->
+          <div class="bg-white rounded-2xl p-5 shadow-soft border border-cream-dark mb-8 space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-pine/75 mb-1">Cari Nama / Alamat</label>
+                <input type="text" value="${f.q}" oninput="updateFilter('q', this.value)"
+                  placeholder="Contoh: Melati, Darussalam..."
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-cream-dark bg-cream/40 text-sm text-pine focus:outline-none focus:border-matcha" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-pine/75 mb-1">Lokasi Kos</label>
+                <select onchange="updateFilter('lokasi', this.value)" class="w-full px-3.5 py-2.5 rounded-xl border border-cream-dark bg-cream/40 text-sm text-pine focus:outline-none focus:border-matcha">
+                  <option value="Semua" ${f.lokasi === 'Semua' ? 'selected' : ''}>Semua Lokasi</option>
+                  ${LOKASI_LIST.map(l => `<option value="${l}" ${f.lokasi === l ? 'selected' : ''}>${l}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-pine/75 mb-1">Jenis Kos</label>
+                <select onchange="updateFilter('jenis', this.value)" class="w-full px-3.5 py-2.5 rounded-xl border border-cream-dark bg-cream/40 text-sm text-pine focus:outline-none focus:border-matcha">
+                  <option value="Semua" ${f.jenis === 'Semua' ? 'selected' : ''}>Semua Jenis</option>
+                  <option value="Putra" ${f.jenis === 'Putra' ? 'selected' : ''}>Putra</option>
+                  <option value="Putri" ${f.jenis === 'Putri' ? 'selected' : ''}>Putri</option>
+                  <option value="Campur" ${f.jenis === 'Campur' ? 'selected' : ''}>Campur</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-pine/75 mb-1">Status Kamar</label>
+                <select onchange="updateFilter('status', this.value)" class="w-full px-3.5 py-2.5 rounded-xl border border-cream-dark bg-cream/40 text-sm text-pine focus:outline-none focus:border-matcha">
+                  <option value="Semua" ${f.status === 'Semua' ? 'selected' : ''}>Semua Status</option>
+                  <option value="Tersedia" ${f.status === 'Tersedia' ? 'selected' : ''}>Tersedia</option>
+                  <option value="Hampir Penuh" ${f.status === 'Hampir Penuh' ? 'selected' : ''}>Hampir Penuh</option>
+                  <option value="Sudah Terisi" ${f.status === 'Sudah Terisi' ? 'selected' : ''}>Sudah Terisi</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end pt-2 border-t border-cream-dark">
+              <div class="md:col-span-2">
+                <label class="block text-xs font-bold text-pine/75 mb-1">Harga Minimum</label>
+                <input type="number" value="${f.hargaMin}" oninput="updateFilter('hargaMin', this.value)"
+                  placeholder="500000" class="w-full px-3 py-2 rounded-xl border border-cream-dark bg-cream/40 text-sm focus:outline-none focus:border-matcha" />
+              </div>
+              <div class="md:col-span-2">
+                <label class="block text-xs font-bold text-pine/75 mb-1">Harga Maksimum</label>
+                <input type="number" value="${f.hargaMax}" oninput="updateFilter('hargaMax', this.value)"
+                  placeholder="1000000" class="w-full px-3 py-2 rounded-xl border border-cream-dark bg-cream/40 text-sm focus:outline-none focus:border-matcha" />
+              </div>
+              <div class="md:col-span-6">
+                <label class="block text-xs font-bold text-pine/75 mb-1.5">Fasilitas</label>
+                <div class="flex flex-wrap gap-1.5">
+                  ${FASILITAS_LIST.map(fas => {
+                    const active = f.fasilitas.includes(fas);
+                    return `
+                      <button type="button" onclick="toggleFacilityFilter('${fas}')"
+                        class="px-2.5 py-1.5 rounded-xl text-xs font-semibold border transition ${
+                          active ? 'bg-matcha text-white border-matcha' : 'bg-cream/60 text-pine/80 border-cream-dark hover:border-matcha'
+                        }">${fas}</button>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+              <div class="md:col-span-2 flex justify-end">
+                <button onclick="resetFilters()" class="w-full md:w-auto px-4 py-2 rounded-xl bg-softpink-light hover:bg-softpink text-pine text-xs font-bold transition">
+                  Atur Ulang Filter
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between mb-5">
+            <p class="text-sm font-semibold text-pine/75">Menampilkan <span class="text-matcha-dark font-bold">${hasil.length}</span> kamar kos</p>
+          </div>
+
+          ${hasil.length > 0
+            ? `<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">${hasil.map(renderKosCard).join('')}</div>`
+            : `
+              <div class="bg-white rounded-3xl p-12 text-center border border-cream-dark shadow-card">
+                <div class="w-16 h-16 rounded-2xl bg-softpink-light text-pine flex items-center justify-center mx-auto mb-4">
+                  <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/></svg>
+                </div>
+                <h3 class="text-lg font-bold text-pine mb-1">Kos Tidak Ditemukan</h3>
+                <p class="text-sm text-pine/70 mb-5">Coba ubah kata kunci pencarian atau longgarkan filter yang Anda pilih.</p>
+                <button onclick="resetFilters()" class="px-5 py-2.5 rounded-xl bg-matcha text-white text-sm font-bold">Tampilkan Semua Kos</button>
+              </div>
+            `
+          }
+        </section>
+      `;
+    }
+
+    function updateFilter(key, value) {
+      state.filters[key] = value;
+      render();
+    }
+
+    function toggleFacilityFilter(fas) {
+      const idx = state.filters.fasilitas.indexOf(fas);
+      if (idx > -1) state.filters.fasilitas.splice(idx, 1);
+      else state.filters.fasilitas.push(fas);
+      render();
+    }
+
+    function resetFilters() {
+      state.filters = { q: '', lokasi: 'Semua', jenis: 'Semua', status: 'Semua', hargaMin: '', hargaMax: '', fasilitas: [] };
+      render();
+    }
+
+    // =========================================================================
+    // 10. RENDER HALAMAN: DETAIL KOS
+    // =========================================================================
+    function renderDetailKos() {
+      const kos = state.kosList.find(k => k.id === state.selectedKosId) || state.kosList[0];
+      if (!kos) return '';
+      const isFav = state.favorites.includes(kos.id);
+      const fotos = kos.foto && kos.foto.length ? kos.foto : ['https://placehold.co/800x500/EBF2EC/2D3E2E?text=Foto+Kos'];
+      const activeFoto = fotos[state.activeGalleryIdx] || fotos[0];
+      const waText = encodeURIComponent(`Halo ${kos.pemilik.nama}, saya tertarik dengan ${kos.nama} (${kos.lokasi}, Banda Aceh) yang saya lihat di aplikasi KOSIN. Apakah kamar masih tersedia?`);
+      const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(kos.nama + ' ' + kos.alamat)}`;
+
+      return `
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+          <button onclick="navigate('daftar')" class="inline-flex items-center gap-2 text-sm font-semibold text-pine/75 hover:text-matcha-dark mb-5 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18"/></svg>
+            Kembali ke Daftar Kos
+          </button>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            <!-- Galeri & Informasi Utama -->
+            <div class="lg:col-span-8 space-y-6">
+              <div class="bg-white rounded-3xl p-4 shadow-card border border-cream-dark">
+                <div class="rounded-2xl overflow-hidden bg-cream-dark h-[280px] sm:h-[420px]">
+                  <img src="${activeFoto}" alt="${kos.nama}" class="w-full h-full object-cover"
+                    onerror="this.src='https://placehold.co/800x500/EBF2EC/2D3E2E?text=Foto+Kamar+Kos'" />
+                </div>
+                ${fotos.length > 1 ? `
+                  <div class="flex gap-3 mt-3 overflow-x-auto pb-1">
+                    ${fotos.map((url, idx) => `
+                      <button onclick="state.activeGalleryIdx=${idx}; render();" class="shrink-0 w-24 h-16 rounded-xl overflow-hidden border-2 transition ${idx === state.activeGalleryIdx ? 'border-matcha' : 'border-transparent opacity-70 hover:opacity-100'}">
+                        <img src="${url}" alt="Foto ${idx + 1}" class="w-full h-full object-cover" />
+                      </button>
+                    `).join('')}
+                  </div>
+                ` : ''}
+              </div>
+
+              <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-card border border-cream-dark space-y-6">
+                <div class="flex flex-wrap items-start justify-between gap-4 border-b border-cream-dark pb-5">
+                  <div>
+                    <div class="flex flex-wrap items-center gap-2 mb-2">
+                      ${getStatusBadge(kos.status)}
+                      <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-softpink text-pine">Kos ${kos.jenis}</span>
+                    </div>
+                    <h1 class="text-2xl sm:text-3xl font-extrabold text-pine">${kos.nama}</h1>
+                    <p class="text-sm text-pine/70 mt-1 flex items-center gap-1.5">
+                      <svg class="w-4 h-4 text-matcha shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z"/></svg>
+                      ${kos.alamat}
+                    </p>
+                  </div>
+                  <button onclick="toggleFavorite('${kos.id}')" class="px-4 py-2 rounded-xl border border-cream-dark bg-cream/60 hover:bg-softpink-light text-sm font-bold text-pine flex items-center gap-2 transition">
+                    <svg class="w-5 h-5 ${isFav ? 'text-rose-500 fill-rose-500' : 'text-pine/60'}" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z"/></svg>
+                    ${isFav ? 'Tersimpan' : 'Simpan Favorit'}
+                  </button>
+                </div>
+
+                <div>
+                  <h2 class="text-base font-bold text-pine mb-2">Tentang Kos</h2>
+                  <p class="text-sm text-pine/80 leading-relaxed">${kos.deskripsi}</p>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                  <div class="p-3.5 rounded-2xl bg-cream/70 border border-cream-dark">
+                    <div class="text-xs text-pine/60 font-semibold">Total Kamar</div>
+                    <div class="text-xl font-extrabold text-pine mt-0.5">${kos.totalKamar} Kamar</div>
+                  </div>
+                  <div class="p-3.5 rounded-2xl bg-matcha-light border border-matcha/20">
+                    <div class="text-xs text-matcha-dark font-semibold">Kamar Tersedia</div>
+                    <div class="text-xl font-extrabold text-matcha-dark mt-0.5">${kos.kamarTersedia} Kamar</div>
+                  </div>
+                  <div class="p-3.5 rounded-2xl bg-softpink-light border border-softpink col-span-2 sm:col-span-1">
+                    <div class="text-xs text-pine/70 font-semibold">Jenis Kos</div>
+                    <div class="text-xl font-extrabold text-pine mt-0.5">${kos.jenis}</div>
+                  </div>
+                </div>
+
+                <div>
+                  <h2 class="text-base font-bold text-pine mb-3">Fasilitas Kamar & Umum</h2>
+                  <div class="flex flex-wrap gap-2">
+                    ${kos.fasilitas.map(f => `
+                      <span class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-cream text-xs font-bold text-pine border border-cream-dark">
+                        <svg class="w-4 h-4 text-matcha" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+                        ${f}
+                      </span>
+                    `).join('')}
+                  </div>
+                </div>
+
+                <div>
+                  <h2 class="text-base font-bold text-pine mb-3">Peraturan Kos</h2>
+                  <ul class="space-y-2">
+                    ${(kos.peraturan || []).map(p => `
+                      <li class="flex items-start gap-2.5 text-sm text-pine/80">
+                        <span class="w-1.5 h-1.5 rounded-full bg-matcha mt-2 shrink-0"></span>
+                        <span>${p}</span>
+                      </li>
+                    `).join('')}
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+            <!-- Panel Harga & Tombol Aksi -->
+            <div class="lg:col-span-4 space-y-5">
+              <div class="bg-white rounded-3xl p-6 shadow-soft border border-cream-dark sticky top-24 space-y-5">
+                <div>
+                  <div class="text-xs font-semibold text-pine/60">Harga Sewa Mulai</div>
+                  <div class="text-3xl font-extrabold text-matcha-dark mt-0.5">${formatRupiah(kos.harga)} <span class="text-sm font-semibold text-pine/60">/ bulan</span></div>
+                </div>
+
+                <div class="space-y-2.5">
+                  <button onclick="navigate('pemesanan', '${kos.id}')"
+                    class="w-full py-3.5 rounded-xl bg-matcha hover:bg-matcha-dark text-white font-bold text-sm shadow-sm transition">
+                    Pesan Kamar
+                  </button>
+                  <a href="https://wa.me/${kos.pemilik.telepon}?text=${waText}" target="_blank" rel="noopener"
+                    class="w-full py-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold text-sm flex items-center justify-center gap-2 transition">
+                    Hubungi Pemilik via WhatsApp
+                  </a>
+                  <a href="${mapsUrl}" target="_blank" rel="noopener"
+                    class="w-full py-3 rounded-xl bg-cream hover:bg-cream-dark text-pine border border-cream-dark font-bold text-sm flex items-center justify-center gap-2 transition">
+                    Lihat Lokasi di Google Maps
+                  </a>
+                </div>
+
+                <div class="pt-4 border-t border-cream-dark">
+                  <div class="text-xs font-bold text-pine/60 uppercase tracking-wider mb-3">Informasi Pemilik Kos</div>
+                  <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-xl bg-softpink text-pine font-extrabold flex items-center justify-center text-lg">
+                      ${kos.pemilik.nama.charAt(0)}
+                    </div>
+                    <div>
+                      <div class="text-sm font-bold text-pine">${kos.pemilik.nama}</div>
+                      <div class="text-xs text-pine/65">${kos.pemilik.tampilTelepon}</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    // =========================================================================
+    // 11. RENDER HALAMAN: FORMULIR PEMESANAN
+    // =========================================================================
+    function renderPemesanan() {
+      const kos = state.kosList.find(k => k.id === state.selectedKosId) || state.kosList[0];
+      if (!kos) return '';
+      const defaultNama = state.user ? state.user.nama : '';
+      const defaultEmail = state.user ? state.user.email : '';
+      const defaultWa = state.user ? state.user.telepon : '';
+      const today = new Date().toISOString().split('T')[0];
+
+      return `
+        <section class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+          <button onclick="navigate('detail', '${kos.id}')" class="inline-flex items-center gap-2 text-sm font-semibold text-pine/75 hover:text-matcha-dark mb-5 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18"/></svg>
+            Kembali ke Detail Kos
+          </button>
+
+          <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-soft border border-cream-dark">
+            <div class="mb-6 pb-5 border-b border-cream-dark">
+              <span class="px-3 py-1 rounded-full bg-softpink-light text-pine text-xs font-bold">Formulir Pemesanan</span>
+              <h1 class="text-2xl font-extrabold text-pine mt-2">Ajukan Pemesanan Kamar</h1>
+              <p class="text-sm text-pine/70 mt-1">Lengkapi data diri Anda untuk mengirim permintaan ke pemilik kos.</p>
+            </div>
+
+            <form onsubmit="submitBooking(event, '${kos.id}')" class="space-y-4">
+              <div class="p-4 rounded-2xl bg-matcha-light/60 border border-matcha/20 flex items-center justify-between gap-3">
+                <div>
+                  <div class="text-xs font-bold text-matcha-dark">Kos yang Dipilih</div>
+                  <div class="text-base font-extrabold text-pine">${kos.nama} — ${kos.lokasi}</div>
+                </div>
+                <div class="text-right">
+                  <div class="text-sm font-extrabold text-matcha-dark">${formatRupiah(kos.harga)}</div>
+                  <div class="text-[11px] text-pine/65">/ bulan</div>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-bold text-pine mb-1.5">Nama Lengkap *</label>
+                  <input id="book-nama" type="text" required value="${defaultNama}" placeholder="Masukkan nama lengkap"
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-cream-dark bg-cream/30 text-sm focus:outline-none focus:border-matcha" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-pine mb-1.5">Nomor WhatsApp *</label>
+                  <input id="book-wa" type="tel" required value="${defaultWa}" placeholder="Contoh: 0812-3456-7890"
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-cream-dark bg-cream/30 text-sm focus:outline-none focus:border-matcha" />
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-pine mb-1.5">Alamat Surel *</label>
+                <input id="book-email" type="email" required value="${defaultEmail}" placeholder="contoh@usk.ac.id"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-cream-dark bg-cream/30 text-sm focus:outline-none focus:border-matcha" />
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-bold text-pine mb-1.5">Tanggal Mulai Masuk *</label>
+                  <input id="book-tanggal" type="date" required min="${today}" value="${today}"
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-cream-dark bg-cream/30 text-sm focus:outline-none focus:border-matcha" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-pine mb-1.5">Lama Sewa *</label>
+                  <select id="book-durasi" onchange="updateTotalBiaya(${kos.harga})"
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-cream-dark bg-cream/30 text-sm focus:outline-none focus:border-matcha">
+                    <option value="1">1 Bulan</option>
+                    <option value="3">3 Bulan</option>
+                    <option value="6">6 Bulan</option>
+                    <option value="12">12 Bulan</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-pine mb-1.5">Catatan Tambahan</label>
+                <textarea id="book-catatan" rows="3" placeholder="Contoh: Rencana tiba sore hari, mohon info kamar lantai 1."
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-cream-dark bg-cream/30 text-sm focus:outline-none focus:border-matcha"></textarea>
+              </div>
+
+              <div class="p-4 rounded-2xl bg-cream flex items-center justify-between">
+                <span class="text-sm font-bold text-pine">Perkiraan Total Biaya Sewa</span>
+                <span id="book-total-display" class="text-xl font-extrabold text-matcha-dark">${formatRupiah(kos.harga)}</span>
+              </div>
+
+              <button type="submit" class="w-full py-3.5 rounded-xl bg-matcha hover:bg-matcha-dark text-white font-bold text-sm shadow-sm transition">
+                Kirim Permintaan Pemesanan
+              </button>
+            </form>
+          </div>
+        </section>
+      `;
+    }
+
+    function updateTotalBiaya(hargaPerBulan) {
+      const durasi = Number(document.getElementById('book-durasi').value || 1);
+      document.getElementById('book-total-display').textContent = formatRupiah(hargaPerBulan * durasi);
+    }
+
+    function submitBooking(e, kosId) {
+      e.preventDefault();
+      const kos = state.kosList.find(k => k.id === kosId);
+      if (!kos) return;
+      const nama = document.getElementById('book-nama').value.trim();
+      const wa = document.getElementById('book-wa').value.trim();
+      const email = document.getElementById('book-email').value.trim();
+      const tanggalMasuk = document.getElementById('book-tanggal').value;
+      const lamaSewa = Number(document.getElementById('book-durasi').value);
+      const catatan = document.getElementById('book-catatan').value.trim();
+
+      const tanggalPesan = new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+      const newBooking = {
+        id: 'psn-' + Date.now(),
+        kosId: kos.id,
+        kosNama: kos.nama,
+        namaPemesan: nama,
+        noWa: wa,
+        email: email,
+        tanggalPesan,
+        tanggalMasuk,
+        lamaSewa,
+        totalHarga: kos.harga * lamaSewa,
+        catatan,
+        status: 'Menunggu Konfirmasi'
+      };
+      state.bookings.unshift(newBooking);
+      saveData();
+      showToast('Permintaan pemesanan berhasil dikirim dan sedang menunggu konfirmasi pemilik kos.');
+      navigate('riwayat');
+    }
+
+    // =========================================================================
+    // 12. RENDER HALAMAN: FAVORIT
+    // =========================================================================
+    function renderFavorit() {
+      const favKos = state.kosList.filter(k => state.favorites.includes(k.id));
+      return `
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+          <div class="mb-7">
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-pine">Kos Favorit Saya</h1>
+            <p class="text-sm text-pine/70 mt-1">Daftar kamar kos pilihan yang telah Anda simpan</p>
+          </div>
+          ${favKos.length > 0
+            ? `<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">${favKos.map(renderKosCard).join('')}</div>`
+            : `
+              <div class="bg-white rounded-3xl p-12 text-center border border-cream-dark shadow-card">
+                <div class="w-16 h-16 rounded-2xl bg-softpink-light text-rose-500 flex items-center justify-center mx-auto mb-4">
+                  <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z"/></svg>
+                </div>
+                <h3 class="text-lg font-bold text-pine mb-1">Belum Ada Kos Favorit</h3>
+                <p class="text-sm text-pine/70 mb-5">Tekan ikon hati pada kartu kos untuk menyimpannya di halaman ini.</p>
+                <button onclick="navigate('daftar')" class="px-5 py-2.5 rounded-xl bg-matcha text-white text-sm font-bold">Jelajahi Daftar Kos</button>
+              </div>
+            `
+          }
+        </section>
+      `;
+    }
+
+    // =========================================================================
+    // 13. RENDER HALAMAN: RIWAYAT PEMESANAN
+    // =========================================================================
+    function renderRiwayat() {
+      return `
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+          <div class="mb-7">
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-pine">Riwayat Pemesanan</h1>
+            <p class="text-sm text-pine/70 mt-1">Pantau status konfirmasi pemesanan kamar kos Anda di sini</p>
+          </div>
+          ${state.bookings.length > 0 ? `
+            <div class="bg-white rounded-3xl shadow-card border border-cream-dark overflow-hidden">
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="bg-cream text-pine/75 text-xs uppercase tracking-wider border-b border-cream-dark">
+                      <th class="px-6 py-4 font-bold">Nama Kos</th>
+                      <th class="px-6 py-4 font-bold">Tanggal Pemesanan</th>
+                      <th class="px-6 py-4 font-bold">Tanggal Masuk</th>
+                      <th class="px-6 py-4 font-bold">Lama Sewa</th>
+                      <th class="px-6 py-4 font-bold">Total Harga</th>
+                      <th class="px-6 py-4 font-bold">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-cream-dark text-sm">
+                    ${state.bookings.map(b => `
+                      <tr class="hover:bg-cream/40 transition">
+                        <td class="px-6 py-4 font-bold text-pine">${b.kosNama}</td>
+                        <td class="px-6 py-4 text-pine/75">${b.tanggalPesan}</td>
+                        <td class="px-6 py-4 text-pine/75">${b.tanggalMasuk}</td>
+                        <td class="px-6 py-4 text-pine/75">${b.lamaSewa} Bulan</td>
+                        <td class="px-6 py-4 font-bold text-matcha-dark">${formatRupiah(b.totalHarga)}</td>
+                        <td class="px-6 py-4">${getBookingBadge(b.status)}</td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          ` : `
+            <div class="bg-white rounded-3xl p-12 text-center border border-cream-dark shadow-card">
+              <h3 class="text-lg font-bold text-pine mb-1">Belum Ada Riwayat Pemesanan</h3>
+              <p class="text-sm text-pine/70 mb-5">Anda belum pernah mengajukan pemesanan kamar kos.</p>
+              <button onclick="navigate('daftar')" class="px-5 py-2.5 rounded-xl bg-matcha text-white text-sm font-bold">Cari Kos Sekarang</button>
+            </div>
+          `}
+        </section>
+      `;
+    }
+
+    // =========================================================================
+    // 14. RENDER HALAMAN: DASHBOARD PEMILIK KOS
+    // =========================================================================
+    function renderDashboard() {
+      const tab = state.dashboardTab;
+      const totalKamarTersedia = state.kosList.reduce((acc, k) => acc + Number(k.kamarTersedia || 0), 0);
+      const menunggu = state.bookings.filter(b => b.status === 'Menunggu Konfirmasi').length;
+      const diterima = state.bookings.filter(b => b.status === 'Diterima').length;
+
+      const tabs = [
+        { id: 'ringkasan', label: 'Ringkasan' },
+        { id: 'kelola', label: 'Kelola Data Kos' },
+        { id: 'tambah', label: state.editingKosId ? 'Edit Data Kos' : 'Tambah Kos' },
+        { id: 'kamar', label: 'Kelola Kamar' },
+        { id: 'pesanan', label: 'Permintaan Pemesanan', badge: menunggu },
+        { id: 'profil', label: 'Profil Pemilik' }
+      ];
+
+      let content = '';
+      if (tab === 'ringkasan') {
+        content = `
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
+            <div class="bg-white p-5 rounded-2xl border border-cream-dark shadow-sm">
+              <div class="text-xs font-bold text-pine/60">Total Kos Dikelola</div>
+              <div class="text-3xl font-extrabold text-pine mt-1">${state.kosList.length}</div>
+            </div>
+            <div class="bg-white p-5 rounded-2xl border border-cream-dark shadow-sm">
+              <div class="text-xs font-bold text-matcha-dark">Total Kamar Tersedia</div>
+              <div class="text-3xl font-extrabold text-matcha-dark mt-1">${totalKamarTersedia}</div>
+            </div>
+            <div class="bg-white p-5 rounded-2xl border border-cream-dark shadow-sm">
+              <div class="text-xs font-bold text-amber-700">Permintaan Baru</div>
+              <div class="text-3xl font-extrabold text-amber-600 mt-1">${menunggu}</div>
+            </div>
+            <div class="bg-white p-5 rounded-2xl border border-cream-dark shadow-sm">
+              <div class="text-xs font-bold text-emerald-700">Pemesanan Diterima</div>
+              <div class="text-3xl font-extrabold text-emerald-600 mt-1">${diterima}</div>
+            </div>
+          </div>
+          <div class="bg-white p-6 rounded-2xl border border-cream-dark shadow-sm">
+            <h3 class="font-bold text-pine mb-3">Akses Cepat Pemilik Kos</h3>
+            <div class="flex flex-wrap gap-3">
+              <button onclick="state.editingKosId=null; setDashTab('tambah')" class="px-4 py-2.5 rounded-xl bg-matcha text-white text-sm font-bold">+ Tambah Kos Baru</button>
+              <button onclick="setDashTab('pesanan')" class="px-4 py-2.5 rounded-xl bg-softpink text-pine text-sm font-bold">Lihat Permintaan Pemesanan (${menunggu})</button>
+            </div>
+          </div>
+        `;
+      } else if (tab === 'kelola') {
+        content = `
+          <div class="bg-white rounded-2xl border border-cream-dark shadow-sm overflow-hidden">
+            <div class="p-5 border-b border-cream-dark flex items-center justify-between">
+              <h3 class="font-bold text-pine">Daftar Data Kos</h3>
+              <button onclick="state.editingKosId=null; setDashTab('tambah')" class="px-4 py-2 rounded-xl bg-matcha text-white text-xs font-bold">+ Tambah Kos</button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-sm">
+                <thead class="bg-cream text-xs uppercase text-pine/75">
+                  <tr>
+                    <th class="px-5 py-3.5 font-bold">Nama Kos</th>
+                    <th class="px-5 py-3.5 font-bold">Lokasi</th>
+                    <th class="px-5 py-3.5 font-bold">Harga/Bulan</th>
+                    <th class="px-5 py-3.5 font-bold">Status</th>
+                    <th class="px-5 py-3.5 font-bold text-right">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-cream-dark">
+                  ${state.kosList.map(k => `
+                    <tr>
+                      <td class="px-5 py-3.5 font-bold text-pine">${k.nama}</td>
+                      <td class="px-5 py-3.5 text-pine/75">${k.lokasi}</td>
+                      <td class="px-5 py-3.5 font-semibold text-matcha-dark">${formatRupiah(k.harga)}</td>
+                      <td class="px-5 py-3.5">${getStatusBadge(k.status)}</td>
+                      <td class="px-5 py-3.5 text-right space-x-1.5 whitespace-nowrap">
+                        <button onclick="editKos('${k.id}')" class="px-3 py-1.5 rounded-lg bg-cream hover:bg-matcha-light text-pine text-xs font-bold">Edit</button>
+                        <button onclick="confirmDeleteKos('${k.id}', '${k.nama}')" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold">Hapus</button>
+                      </td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      } else if (tab === 'tambah') {
+        const editing = state.editingKosId ? state.kosList.find(k => k.id === state.editingKosId) : null;
+        content = `
+          <div class="bg-white rounded-2xl border border-cream-dark shadow-sm p-6">
+            <h3 class="font-bold text-lg text-pine mb-5">${editing ? 'Edit Informasi Kos' : 'Tambah Data Kos Baru'}</h3>
+            <form onsubmit="saveKosForm(event)" class="space-y-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-bold text-pine mb-1">Nama Kos *</label>
+                  <input id="form-nama" required value="${editing ? editing.nama : ''}" placeholder="Contoh: Kos Melati Indah"
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-cream-dark bg-cream/30 text-sm focus:outline-none focus:border-matcha" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-pine mb-1">Lokasi *</label>
+                  <select id="form-lokasi" class="w-full px-3.5 py-2.5 rounded-xl border border-cream-dark bg-cream/30 text-sm focus:outline-none focus:border-matcha">
+                    ${LOKASI_LIST.map(l => `<option value="${l}" ${editing && editing.lokasi === l ? 'selected' : ''}>${l}</option>`).join('')}
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-pine mb-1">Alamat Lengkap *</label>
+                <input id="form-alamat" required value="${editing ? editing.alamat : ''}" placeholder="Jl. ... Banda Aceh"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-cream-dark bg-cream/30 text-sm focus:outline-none focus:border-matcha" />
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div>
+                  <label class="block text-xs font-bold text-pine mb-1">Harga / Bulan *</label>
+                  <input id="form-harga" type="number" required value="${editing ? editing.harga : 700000}"
+                    class="w-full px-3 py-2.5 rounded-xl border border-cream-dark bg-cream/30 text-sm focus:outline-none focus:border-matcha" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-pine mb-1">Jenis Kos *</label>
+                  <select id="form-jenis" class="w-full px-3 py-2.5 rounded-xl border border-cream-dark bg-cream/30 text-sm">
+                    ${['Putra', 'Putri', 'Campur'].map(j => `<option value="${j}" ${editing && editing.jenis === j ? 'selected' : ''}>${j}</option>`).join('')}
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-pine mb-1">Total Kamar *</label>
+                  <input id="form-total" type="number" min="1" required value="${editing ? editing.totalKamar : 10}"
+                    class="w-full px-3 py-2.5 rounded-xl border border-cream-dark bg-cream/30 text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-pine mb-1">Kamar Tersedia *</label>
+                  <input id="form-tersedia" type="number" min="0" required value="${editing ? editing.kamarTersedia : 3}"
+                    class="w-full px-3 py-2.5 rounded-xl border border-cream-dark bg-cream/30 text-sm" />
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-bold text-pine mb-1">Status Ketersediaan *</label>
+                  <select id="form-status" class="w-full px-3.5 py-2.5 rounded-xl border border-cream-dark bg-cream/30 text-sm">
+                    ${['Tersedia', 'Hampir Penuh', 'Sudah Terisi'].map(s => `<option value="${s}" ${editing && editing.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-pine mb-1">Tautan Foto Kamar (Opsional)</label>
+                  <input id="form-foto-url" type="text" value="${editing && editing.foto[0] ? editing.foto[0] : ''}"
+                    placeholder="https://images.unsplash.com/..."
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-cream-dark bg-cream/30 text-sm" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-pine mb-1">Atau Unggah Foto dari Perangkat</label>
+                <input id="form-foto-file" type="file" accept="image/*" class="w-full text-xs text-pine file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:bg-softpink-light file:text-pine file:font-bold hover:file:bg-softpink" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-pine mb-1.5">Fasilitas</label>
+                <div class="flex flex-wrap gap-2">
+                  ${FASILITAS_LIST.map(fas => `
+                    <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-cream border border-cream-dark text-xs font-semibold cursor-pointer">
+                      <input type="checkbox" name="form-fas" value="${fas}" ${editing && editing.fasilitas.includes(fas) ? 'checked' : ''} class="accent-matcha" />
+                      ${fas}
+                    </label>
+                  `).join('')}
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-pine mb-1">Deskripsi Singkat</label>
+                <textarea id="form-deskripsi" rows="2" class="w-full px-3.5 py-2.5 rounded-xl border border-cream-dark bg-cream/30 text-sm">${editing ? editing.deskripsi : 'Kos nyaman, bersih, dan aman dekat kawasan kampus Banda Aceh.'}</textarea>
+              </div>
+              <div class="flex gap-3 pt-2">
+                <button type="submit" class="px-6 py-2.5 rounded-xl bg-matcha hover:bg-matcha-dark text-white text-sm font-bold">${editing ? 'Simpan Perubahan' : 'Tambahkan Kos'}</button>
+                ${editing ? `<button type="button" onclick="state.editingKosId=null; setDashTab('kelola')" class="px-5 py-2.5 rounded-xl bg-cream text-pine text-sm font-bold">Batal</button>` : ''}
+              </div>
+            </form>
+          </div>
+        `;
+      } else if (tab === 'kamar') {
+        content = `
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${state.kosList.map(k => `
+              <div class="bg-white p-5 rounded-2xl border border-cream-dark shadow-sm space-y-3">
+                <div class="flex items-start justify-between">
+                  <div>
+                    <h4 class="font-bold text-pine">${k.nama}</h4>
+                    <p class="text-xs text-pine/65">${k.lokasi} • Total ${k.totalKamar} Kamar</p>
+                  </div>
+                  ${getStatusBadge(k.status)}
+                </div>
+                <div class="grid grid-cols-2 gap-3 pt-2 border-t border-cream-dark">
+                  <div>
+                    <label class="block text-[11px] font-bold text-pine/70 mb-1">Kamar Tersedia</label>
+                    <input type="number" min="0" max="${k.totalKamar}" value="${k.kamarTersedia}"
+                      onchange="quickUpdateRoom('${k.id}', this.value, null)"
+                      class="w-full px-3 py-1.5 rounded-xl border border-cream-dark bg-cream/40 text-sm font-bold" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-bold text-pine/70 mb-1">Ubah Status</label>
+                    <select onchange="quickUpdateRoom('${k.id}', null, this.value)"
+                      class="w-full px-3 py-1.5 rounded-xl border border-cream-dark bg-cream/40 text-xs font-bold">
+                      ${['Tersedia', 'Hampir Penuh', 'Sudah Terisi'].map(s => `<option value="${s}" ${k.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+                    </select>
+                  </div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      } else if (tab === 'pesanan') {
+        content = `
+          <div class="space-y-4">
+            ${state.bookings.length === 0 ? `<div class="bg-white p-10 rounded-2xl text-center text-sm text-pine/70 border border-cream-dark">Belum ada permintaan pemesanan masuk.</div>` : ''}
+            ${state.bookings.map(b => `
+              <div class="bg-white p-5 rounded-2xl border border-cream-dark shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div class="space-y-1">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="font-bold text-pine">${b.kosNama}</span>
+                    ${getBookingBadge(b.status)}
+                  </div>
+                  <div class="text-xs text-pine/75">Pemesan: <strong>${b.namaPemesan}</strong> • ${b.noWa} • ${b.email}</div>
+                  <div class="text-xs text-pine/70">Masuk: ${b.tanggalMasuk} • ${b.lamaSewa} Bulan • Total: <strong class="text-matcha-dark">${formatRupiah(b.totalHarga)}</strong></div>
+                  ${b.catatan ? `<div class="text-xs italic text-pine/60">Catatan: "${b.catatan}"</div>` : ''}
+                </div>
+                <div class="flex gap-2 shrink-0">
+                  <button onclick="updateBookingStatus('${b.id}', 'Diterima')" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">Terima</button>
+                  <button onclick="updateBookingStatus('${b.id}', 'Ditolak')" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition">Tolak</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      } else if (tab === 'profil') {
+        content = `
+          <div class="bg-white p-6 rounded-2xl border border-cream-dark shadow-sm max-w-lg">
+            <div class="flex items-center gap-4 mb-5">
+              <div class="w-14 h-14 rounded-2xl bg-matcha text-white text-2xl font-extrabold flex items-center justify-center">
+                ${state.user ? state.user.nama.charAt(0) : 'P'}
+              </div>
+              <div>
+                <h3 class="text-lg font-extrabold text-pine">${state.user ? state.user.nama : 'Ibu Hj. Cut Rahmah'}</h3>
+                <p class="text-xs font-semibold text-matcha-dark">Pemilik Kos Terverifikasi</p>
+              </div>
+            </div>
+            <div class="space-y-3 text-sm border-t border-cream-dark pt-4">
+              <div class="flex justify-between"><span class="text-pine/65">Surel</span><span class="font-semibold">${state.user ? state.user.email : 'pemilik@kosin-aceh.id'}</span></div>
+              <div class="flex justify-between"><span class="text-pine/65">Nomor Telepon</span><span class="font-semibold">${state.user ? state.user.telepon : '0812-6900-1122'}</span></div>
+              <div class="flex justify-between"><span class="text-pine/65">Wilayah Operasi</span><span class="font-semibold">Banda Aceh</span></div>
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+          <div class="mb-6">
+            <span class="px-3 py-1 rounded-full bg-softpink-light text-pine text-xs font-bold">Panel Pemilik Kos</span>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-pine mt-2">Dashboard Pemilik Kos</h1>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <aside class="lg:col-span-3">
+              <div class="bg-white p-3 rounded-2xl border border-cream-dark shadow-sm space-y-1">
+                ${tabs.map(t => `
+                  <button onclick="setDashTab('${t.id}')" class="w-full px-4 py-2.5 rounded-xl text-left text-sm font-semibold flex items-center justify-between transition ${tab === t.id ? 'bg-matcha text-white' : 'text-pine hover:bg-cream'}">
+                    <span>${t.label}</span>
+                    ${t.badge ? `<span class="px-2 py-0.5 text-xs font-bold rounded-full ${tab === t.id ? 'bg-white text-matcha-dark' : 'bg-softpink text-pine'}">${t.badge}</span>` : ''}
+                  </button>
+                `).join('')}
+                <button onclick="logout()" class="w-full px-4 py-2.5 rounded-xl text-left text-sm font-semibold text-rose-700 hover:bg-rose-50 transition mt-2 border-t border-cream-dark pt-3">
+                  Keluar
+                </button>
+              </div>
+            </aside>
+            <div class="lg:col-span-9">${content}</div>
+          </div>
+        </section>
+      `;
+    }
+
+    function setDashTab(tab) {
+      state.dashboardTab = tab;
+      render();
+    }
+
+    function editKos(kosId) {
+      state.editingKosId = kosId;
+      state.dashboardTab = 'tambah';
+      render();
+    }
+
+    function confirmDeleteKos(kosId, nama) {
+      openConfirmModal('Hapus Data Kos', `Apakah Anda yakin ingin menghapus "${nama}" dari daftar kos?`, () => {
+        state.kosList = state.kosList.filter(k => k.id !== kosId);
+        state.favorites = state.favorites.filter(id => id !== kosId);
+        saveData();
+        updateNavbar();
+        showToast('Data kos berhasil dihapus.');
+        render();
+      });
+    }
+
+    function saveKosForm(e) {
+      e.preventDefault();
+      const nama = document.getElementById('form-nama').value.trim();
+      const lokasi = document.getElementById('form-lokasi').value;
+      const alamat = document.getElementById('form-alamat').value.trim();
+      const harga = Number(document.getElementById('form-harga').value);
+      const jenis = document.getElementById('form-jenis').value;
+      const totalKamar = Number(document.getElementById('form-total').value);
+      const kamarTersedia = Number(document.getElementById('form-tersedia').value);
+      const status = document.getElementById('form-status').value;
+      const deskripsi = document.getElementById('form-deskripsi').value.trim();
+      const urlFoto = document.getElementById('form-foto-url').value.trim();
+      const fileInput = document.getElementById('form-foto-file');
+      const fasilitas = Array.from(document.querySelectorAll('input[name="form-fas"]:checked')).map(cb => cb.value);
+
+      const finalize = (fotoSrc) => {
+        const defaultFoto = fotoSrc || urlFoto || 'https://images.unsplash.com/photo-1595526114035-0d45ed16cfbf?auto=format&fit=crop&w=900&q=80';
+        if (state.editingKosId) {
+          const idx = state.kosList.findIndex(k => k.id === state.editingKosId);
+          if (idx > -1) {
+            state.kosList[idx] = {
+              ...state.kosList[idx],
+              nama, lokasi, alamat, harga, jenis, totalKamar, kamarTersedia, status, deskripsi,
+              fasilitas: fasilitas.length ? fasilitas : ['Wi-Fi'],
+              foto: [defaultFoto, ...state.kosList[idx].foto.slice(1)]
+            };
+          }
+          state.editingKosId = null;
+          showToast('Data kos berhasil diperbarui.');
+        } else {
+          state.kosList.unshift({
+            id: 'kos-' + Date.now(),
+            nama, lokasi, alamat, harga, jenis, totalKamar, kamarTersedia, status, deskripsi,
+            fasilitas: fasilitas.length ? fasilitas : ['Wi-Fi', 'Parkir Motor'],
+            peraturan: ['Wajib menjaga kebersihan dan ketertiban lingkungan kos.', 'Tamu wajib melapor kepada pemilik kos.'],
+            pemilik: {
+              nama: state.user ? state.user.nama : 'Ibu Hj. Cut Rahmah',
+              telepon: '6281269001122',
+              tampilTelepon: '0812-6900-1122'
+            },
+            foto: [defaultFoto]
+          });
+          showToast('Data kos baru berhasil ditambahkan.');
+        }
+        saveData();
+        state.dashboardTab = 'kelola';
+        render();
+      };
+
+      if (fileInput && fileInput.files && fileInput.files[0]) {
+        const reader = new FileReader();
+        reader.onload = ev => finalize(ev.target.result);
+        reader.readAsDataURL(fileInput.files[0]);
+      } else {
+        finalize(null);
+      }
+    }
+
+    function quickUpdateRoom(kosId, tersedia, status) {
+      const kos = state.kosList.find(k => k.id === kosId);
+      if (!kos) return;
+      if (tersedia !== null) kos.kamarTersedia = Number(tersedia);
+      if (status !== null) kos.status = status;
+      saveData();
+      showToast(`Status kamar ${kos.nama} berhasil diperbarui.`);
+      render();
+    }
+
+    function updateBookingStatus(bookingId, newStatus) {
+      const booking = state.bookings.find(b => b.id === bookingId);
+      if (!booking) return;
+      booking.status = newStatus;
+      saveData();
+      showToast(`Pemesanan atas nama ${booking.namaPemesan} telah diubah menjadi "${newStatus}".`);
+      render();
+    }
+
+    // =========================================================================
+    // 15. RENDER UTAMA
+    // =========================================================================
+    function render() {
+      const app = document.getElementById('app-content');
+      if (state.page === 'beranda') app.innerHTML = renderBeranda();
+      else if (state.page === 'daftar') app.innerHTML = renderDaftarKos();
+      else if (state.page === 'detail') app.innerHTML = renderDetailKos();
+      else if (state.page === 'pemesanan') app.innerHTML = renderPemesanan();
+      else if (state.page === 'favorit') app.innerHTML = renderFavorit();
+      else if (state.page === 'riwayat') app.innerHTML = renderRiwayat();
+      else if (state.page === 'dashboard') app.innerHTML = renderDashboard();
+      else app.innerHTML = renderBeranda();
+    }
+
+    // Inisialisasi saat halaman dimuat
+    window.addEventListener('DOMContentLoaded', () => {
+      updateNavbar();
+      render();
+    });
+  </script>
+</body>
+</html>
